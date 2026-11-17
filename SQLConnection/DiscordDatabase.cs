@@ -11,23 +11,49 @@ namespace GameNewsBotApp.SQLConnection
         
     private DiscordDatabase()
     {
+        
+        
         string direcotry = Path.Combine( AppContext.BaseDirectory, "Database","GameNewsBot.Db");
         
         string connectionString = $"Data Source={direcotry};Version=3;";
-        
-        using (var connection = new SQLiteConnection(connectionString))
+        try
         {
-            connection.Open();
-            Log.Information("Connected to database");
             
-            
-            
-            
+            var _createMembersTable = @"CREATE TABLE Members(
+                MemberId ULONG PRIMARY KEY,
+                USERNAME VARCHAR(255), NOT NULL,
+                XP ULONG,
+                
+                    
+                    
+                    
+                    )";    
+            using (var connection  = new SQLiteConnection(connectionString))
+            {
+              connection.Open();
+              Log.Debug("Connecting to database");
+             
+              using(var command = connection.CreateCommand())
+              {
+                  command.CommandText = _createMembersTable;
+                  command.ExecuteNonQuery();
+                }
+                 
+
+
+
+
+              }
         }
-    }
-     
+        catch (Exception e)
+        {
+           Log.Fatal(e.Message);
+            throw;
+        }
         
- 
+        }
     
     }
-}
+    
+    
+    }

@@ -1,12 +1,12 @@
 ﻿using DSharpPlus;
 using DSharpPlus.CommandsNext;
 using GameNewsBotApp.Commands;
-using GameNewsBotApp.config;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
 using DSharpPlus.Entities;
+using GameNewsBotApp.ConfigToken;
 using GameNewsBotApp.CreateChannels;
 using GameNewsBotApp.Logging;
 using GameNewsBotApp.SQLConnection;
@@ -33,8 +33,8 @@ namespace GameNewsBotApp
             _loggingData = LoggingData.LoggingDataInstance;
             _discordDatabase = DiscordDatabase.DiscordDatabaseInstance;
             var loggerfactory = new LoggerFactory().AddSerilog();
-            _createChannels = CreateChannelsService.CreateChannelsServiceInstance;
-            var Tokenprovider = new Get_Token();
+            _createChannels = CreateChannelsService.Instance;
+            var Tokenprovider = new GetToken();
             var token = Tokenprovider.token;
             Environment.SetEnvironmentVariable("BOT_TOKEN", "Token"); //Bot Token set for security
             if (string.IsNullOrEmpty(token))
@@ -77,18 +77,16 @@ namespace GameNewsBotApp
             
             
             //News Commands
-            Commands.RegisterCommands<News_Command.Tf2Command>();
-            Commands.RegisterCommands<News_Command.MarvelRivals>();
-            Commands.RegisterCommands<News_Command.RiskOfRain>();
-            Commands.RegisterCommands<News_Command.PalWorld>();
+            Commands.RegisterCommands<NewsCommand.Tf2Module>();
+            Commands.RegisterCommands<NewsCommand.MarvelRivalsModule>();
+            Commands.RegisterCommands<NewsCommand.RiskOfRainModule>();
+            Commands.RegisterCommands<NewsCommand.PalWorldModule>();
             
           
             //Administrator Commands
-            Commands.RegisterCommands<AdministratorCommands.KickCommand>();
-            Commands.RegisterCommands<AdministratorCommands.BanCommand>();
-            Commands.RegisterCommands<AdministratorCommands.TimeoutCommand>();
-            Commands.RegisterCommands<AdministratorCommands.SetLogLevelDebug>();
-            Commands.RegisterCommands<AdministratorCommands.SetLogLevelInformation>();
+      
+            Commands.RegisterCommands<AdministratorCommands.SetLogLevelDebugModule>();
+            Commands.RegisterCommands<AdministratorCommands.SetLogLevelInfoModule>();
             
          
             await _client.ConnectAsync();
@@ -116,20 +114,12 @@ namespace GameNewsBotApp
 
          
                 await _createChannels.CreateChannelAsync(eventArgs.Guild);
-                await _createChannels.CreateLogChnanel(eventArgs.Guild);
-                _= _createChannels.StoreChannelInfomrationAsync(eventArgs.Guild);
+                await _createChannels.CreateLogChannelAsync(eventArgs.Guild);
+                _= _createChannels.StoreChannelInformationAsync(eventArgs.Guild);
             
             
             };
-            /*_client.ChannelCreated += async (sender, eventArgs) =>
-            {
-                
-                Log.Debug("ChannelCreated Event Handler: {DiscordMemeber}");
-                
-                
-           
-            };*/
-            
+    
             _client.ChannelUpdated += async (sender, eventArgs) =>
             {   
              
@@ -137,6 +127,24 @@ namespace GameNewsBotApp
                 
               
             };
+            
+            
+            AppDomain.CurrentDomain.UnhandledException += (sender, e) =>
+            {
+                Log.Fatal(e.ExceptionObject.ToString());
+                
+            };
+            
+            
+            TaskScheduler.UnobservedTaskException += (sender, e) =>
+            {
+                Log.Fatal(e.Exception, "UnobservedTaskException:");
+                
+            };
+         
+            
+            
+            
             
             
             Log.Information("Bot is running in guild {GuildName}", _client.Guilds.Keys.ToString());

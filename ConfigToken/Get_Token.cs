@@ -1,21 +1,13 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Runtime.CompilerServices;
-using System.Text;
-using System.Threading.Tasks;
-using Newtonsoft.Json;
 
-namespace GameNewsBotApp.config
+namespace GameNewsBotApp.ConfigToken
 {
 
 
-    public class Get_Token
+    public class GetToken
     {
 
-        public string token = System.Environment.GetEnvironmentVariable("BOT_TOKEN", EnvironmentVariableTarget.User);
-        public bool delete = false;
+        public string token = Environment.GetEnvironmentVariable("BOT_TOKEN", EnvironmentVariableTarget.User);
 
     }
 

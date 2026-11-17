@@ -39,14 +39,14 @@ namespace GameNewsBotApp.Logging
                 .CreateLogger();*/
         }
      
-        public static void Setloglevelinformation()
+        public static void SetInformationLogLevel()
         {
             _loggingLevelSwitch.MinimumLevel = LogEventLevel.Information;
             Log.Information("Log Level Switched To Information");
         }
         
         
-        public static void Setlogleveldebug()
+        public static void SetLogLevelDebug()
         {
             _loggingLevelSwitch.MinimumLevel = LogEventLevel.Debug;
             Log.Information("Log Level Switched To Debug");

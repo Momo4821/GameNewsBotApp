@@ -15,20 +15,24 @@ namespace GameNewsBotApp.CreateChannels
  {
    
   Task CreateChannelAsync(DiscordGuild guild);
-  Task StoreChannelInfomrationAsync(DiscordGuild guild);
+  Task StoreChannelInformationAsync(DiscordGuild guild);
   
-  Task CreateLogChnanel(DiscordGuild guild);
+  Task CreateLogChannelAsync(DiscordGuild guild);
   
+  Task CreateBanChannelAsync(DiscordGuild guild);
   
  }
  public class CreateChannelsService : ICreateChannels
  {
   
-  public static CreateChannelsService CreateChannelsServiceInstance {get;} = new CreateChannelsService();
+  public static CreateChannelsService Instance {get;} = new CreateChannelsService();
  public Dictionary<string, ulong> CreatedChannelInformation {get;set;} = new Dictionary<string, ulong>();
- public ulong Modlogchannelid {get;set;}
+ public ulong ModLogChannelId {get; private set;}
+ public ulong BannedUserChannelId {get; private set;}
  
- public List<string> ChannelNames {get;} = new List<string>
+ 
+ 
+ public List<string> NewsChannelNames {get;} = new List<string>
  {
   "game-news-marvel-rivals",
   "game-news-risk-of-rain",
@@ -37,87 +41,106 @@ namespace GameNewsBotApp.CreateChannels
  };
    public async Task CreateChannelAsync(DiscordGuild guild)
    {
-    string createcategory = "game-news"; 
-    if(guild.Channels.Values.Any(c => c.Name == createcategory && c.Type == ChannelType.Category))
-    return;
-    
-    //create category if category doesn't exist
+    string categoryName = "game-news"; 
+    if(!guild.Channels.Values.Any(c => c.Name == categoryName && c.Type == ChannelType.Category))
+    {
      await guild.CreateChannelCategoryAsync(
-      createcategory,
+      categoryName,
       null,
       0,
       "category for news"
      ); 
+     Log.Debug("News category {categoryname} created in guild: {guildName}",categoryName, guild.Name);
+    }
     
-    
-    DiscordChannel category = guild.Channels.Values.Single(c => c.Name == createcategory);
-    foreach (var channelName in ChannelNames)
+    DiscordChannel category = guild.Channels.Values.Single(c => c.Name == categoryName);
+    foreach (var channelName in NewsChannelNames)
     {
-     if (guild.Channels.Values.Any(c => c.Name == channelName))
-     return;
-            
-     //create mews channels if they don't exist
-       await guild.CreateChannelAsync(
+     if (!guild.Channels.Values.Any(c => c.Name == channelName))
+     {
+      await guild.CreateChannelAsync(
        name: channelName, 
        type: ChannelType.Text,
        parent: category,
        topic: null,
        nsfw: false);
+      
+      Log.Debug("Game News Channels {GameNewsChannelsNames} created in guild: {guildName}", channelName, guild.Name);
+     }
     }
-    Log.Debug("");
-        
+    
    }
    
    
-   public async Task CreateLogChnanel(DiscordGuild guild)
+   public async Task CreateLogChannelAsync(DiscordGuild guild)
    {
-    string modcategory = "mod-logs";
+    string modLogCategoryName = "bot-logs";
 
-    if (guild.Channels.Values.Any(c => c.Name == modcategory && c.Type == ChannelType.Category))
-    return;
-    
-    //create channel category if missing
+    if (!guild.Channels.Values.Any(c => c.Name == modLogCategoryName && c.Type == ChannelType.Category))
+    {
      await guild.CreateChannelCategoryAsync(
-      name: modcategory,
+      name: modLogCategoryName,
       overwrites: null,
       position: 0,
-      reason: "category for mod logs");
-     Log.Information("Mod log category created in guild: {guildName}", guild.Name);
-    
-
+      reason: "category for bot logs");
+     Log.Debug("Bot log category created in guild: {guildName}", guild.Name); 
+    }
   
-   DiscordChannel channel = guild.Channels.Values.Single(c => c.Name == modcategory);
-   if (guild.Channels.Values.Any(c => c.Name == "logs"))
-    return;
-   //create channel if missing
-     await guild.CreateChannelAsync(
-     name: "logs",
+   DiscordChannel modLogCategory = guild.Channels.Values.Single(c => c.Name == modLogCategoryName);
+   string botLogChannelName = "logs";
+   if (!guild.Channels.Values.Any(c => c.Name == botLogChannelName))
+   {
+    await guild.CreateChannelAsync(
+     name: botLogChannelName,
      type: ChannelType.Text,
-     parent: channel,
+     parent: modLogCategory,
      topic: null,
      nsfw: false
     );
-    Log.Information("mod-log channel created: {guild}", guild.Name);
-   
-
-DiscordChannel modchannel = guild.Channels.Values.Single(c => c.Name == "mod-logs");
-Modlogchannelid = modchannel.Id;
+   }
+    Log.Debug("{ChannelName} channel created in guild: {guild}",botLogChannelName, guild.Name);
+    DiscordChannel modLogChannel = guild.Channels.Values.Single(c => c.Name == botLogChannelName);
+    ModLogChannelId = modLogChannel.Id;
     }
- 
-  
-   public async Task StoreChannelInfomrationAsync (DiscordGuild guild)
+
+   public async Task CreateBanChannelAsync(DiscordGuild guild)
    {
-    foreach (var channelName in guild.Channels.Values)
+    var channelOverwrites = new List<DiscordOverwriteBuilder>
     {
-     if(ChannelNames.Exists(c => c.Equals(channelName.Name, StringComparison.OrdinalIgnoreCase)))
+     
+     new DiscordOverwriteBuilder(guild.EveryoneRole)
+      .Deny(Permissions.AccessChannels),
+     
+    };
+    
+    string channelName = "bans";
+    if(!guild.Channels.Values.Any(channel => channel.Name == channelName))
+    {
+     await guild.CreateChannelAsync(
+       name: channelName,
+       type: ChannelType.Text,
+       parent: null,
+       topic: null,
+       overwrites: channelOverwrites,
+       nsfw: false
+      );
+    }
+    DiscordChannel bannedUserChannel = guild.Channels.Values.Single(c => c.Name == channelName);
+    BannedUserChannelId = bannedUserChannel.Id;
+    Log.Debug("Channel {ChannelName} created in guild: {guild}", channelName, guild.Name);
+   }
+  
+   public async Task StoreChannelInformationAsync (DiscordGuild guild)
+   {
+    foreach (DiscordChannel channel in guild.Channels.Values)
+    {
+     if(NewsChannelNames.Exists(c => c.Equals(channel.Name, StringComparison.OrdinalIgnoreCase)))
      {
 
-      CreatedChannelInformation[channelName.Name] = channelName.Id;
-      Log.Debug("Channel Names: {ChannelNames} added to the Dictionary", channelName);
+      CreatedChannelInformation[channel.Name] = channel.Id;
+      Log.Debug("Channel Names: {ChannelNames} and ChannelID: {ChannelID} added to the Dictionary", channel, channel.Id);
       
      }
-   
-     
     }
    
    }

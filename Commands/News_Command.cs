@@ -11,132 +11,109 @@ using Serilog;
 
 namespace GameNewsBotApp.Commands
 {
-    
-    
-    public class News_Command
-    
+    public class NewsCommand
     {
+     private static readonly HttpClient  HttpClient = new HttpClient();   
      
-     private static string MarvelApiUrl = "https://api.steampowered.com/ISteamNews/GetNewsForApp/v0002/?appid=2767030&count=3&maxlength=300&format=json";
-     private static string TF2_NewsApiUrl = "https://api.steampowered.com/ISteamNews/GetNewsForApp/v0002/?appid=440&count=3&maxlength=300&format=json"; 
-     private static string RiskOfRainURL = "https://api.steampowered.com/ISteamNews/GetNewsForApp/v0002/?appid=632360&count=3&maxlength=300&format=json";
-     private static string PalWorldURL = "https://api.steampowered.com/ISteamNews/GetNewsForApp/v0002/?appid=440&count=3&maxlength=300&format=json";
-     private static HttpClient  _httpClient = new HttpClient();   
-     
-        public class Tf2Command : BaseCommandModule
+        public class Tf2Module : BaseCommandModule
         {
-            [Command("TF2")]
+            [Command("tF2")]
             [Description("Team Fortress 2 Game News")]
             [Category("News")]
             [RequirePrefixes("!")]
-            public async Task TF2_Command(CommandContext ctxTF2Command)
+            public async Task ExecuteAsync(CommandContext context)
             { 
-            if (CreateChannelsService.CreateChannelsServiceInstance.CreatedChannelInformation.TryGetValue("game-news-tf2", out ulong channelid))
+             string  tf2Url = BuildNewsUrl(440);
+            if (CreateChannelsService.Instance.CreatedChannelInformation.TryGetValue("game-news-tf2", out ulong channelId))
             {
-                if(ctxTF2Command.Channel.Id == channelid)
+                if(context.Channel.Id == channelId)
                 {
-                    await ParseJson(ctxTF2Command,TF2_NewsApiUrl);
-                    Log.Information($"User {ctxTF2Command.User} has used the TF2 Command");
+                    await ParseJson(context,tf2Url);
+                    Log.Information($"User {context.User} has used the TF2 Command");
                     
                 }
                 else
                 {
-                   await ctxTF2Command.RespondAsync("This command can only be used in the designated channel for Team Fortress 2 news");
-                   Log.Warning($"Bot has warned User {ctxTF2Command.User} that this command can't be used in {ctxTF2Command.Channel}");
+                   await context.RespondAsync("This command can only be used in the designated channel for Team Fortress 2 news");
+                   Log.Warning("Bot has warned User {User} that this command can't be used in {Channel}", context.User, context.Channel);
                    
                 }
                 
             }
-                
-            
             }
             }
-            
-        public class MarvelRivals : BaseCommandModule
+        public class MarvelRivalsModule : BaseCommandModule
         {
-         [Command("Marvel")]
+         [Command("marvel")]
          [Description("Marvel Rivals News")]
          [Category("News")]
          [RequirePrefixes("!")]
-            public async Task MarvelRivalsCommand(CommandContext ctxMarvelRivalsCommand)
+            public async Task ExecuteAsync(CommandContext context)
             {
-                if(CreateChannelsService.CreateChannelsServiceInstance.CreatedChannelInformation.TryGetValue("game-news-marvel-rivals", out ulong channelId))
-                 if(ctxMarvelRivalsCommand.Channel.Id == channelId)
+                string marvelRivalsUrl = BuildNewsUrl(2767030);
+                if(CreateChannelsService.Instance.CreatedChannelInformation.TryGetValue("game-news-marvel-rivals", out ulong channelId))
+                 if(context.Channel.Id == channelId)
                  {
-                     await ParseJson(ctxMarvelRivalsCommand,MarvelApiUrl);
-                     Log.Information($"{ctxMarvelRivalsCommand.User} has used the MarvelRivals Command in channel {ctxMarvelRivalsCommand.Channel}");
+                     await ParseJson(context, marvelRivalsUrl);
+                     Log.Information($"{context.User} has used the MarvelRivals Command in channel {context.Channel}");
+                     
                  }
                  else
                  {
-                     await ctxMarvelRivalsCommand.RespondAsync("This command can only be used in the designated channel for Marvel Rivals news");
-                     Log.Warning($"Bot has warned user {ctxMarvelRivalsCommand.User} that this command can't be used in {ctxMarvelRivalsCommand.Channel}");
+                     await context.RespondAsync("This command can only be used in the designated channel for Marvel Rivals news");
+                     Log.Warning($"Bot has warned user {context.User} that this command can't be used in {context.Channel}");
                  }
-                    
-              
-                
             }
-
         }
-        
-        
-        public class RiskOfRain: BaseCommandModule
+        public class RiskOfRainModule: BaseCommandModule
         {
             [Command("Rain")]
             [Description("Risk of rain news")] 
             [Category("News")]
             [RequirePrefixes("!")]
-            public async Task RiskOfRainCommand(CommandContext ctxRiskOfRainCommand)
+            public async Task ExecuteAsync(CommandContext context)
             {
-                if(CreateChannelsService.CreateChannelsServiceInstance.CreatedChannelInformation.TryGetValue("game-news-risk-of-rain", out ulong channelid))
-                if(ctxRiskOfRainCommand.Channel.Id == channelid)
+                string riskOfRainUrl = BuildNewsUrl(632360);
+                if(CreateChannelsService.Instance.CreatedChannelInformation.TryGetValue("game-news-risk-of-rain", out ulong channelId))
+                if(context.Channel.Id == channelId)
                 {
-                    await ParseJson(ctxRiskOfRainCommand, RiskOfRainURL);
-                    Log.Information($"{ctxRiskOfRainCommand.User} has used the Risk Of Rains Command in the channel {ctxRiskOfRainCommand.Channel}");
+                    await ParseJson(context, riskOfRainUrl);
+                    Log.Information("User {User} has used the Risk of Rain command in {Channel}", context.User, context.Channel);
                 }
                 else
                 {
-                    await ctxRiskOfRainCommand.RespondAsync("This command can only be used in the designated channel for Risk Of Rain");
-                    Log.Warning($"Bot has warned user {ctxRiskOfRainCommand.User} that his command can't be used in {ctxRiskOfRainCommand.Channel}");
+                    await context.RespondAsync("This command can only be used in the designated channel for Risk of Rain");
+                    Log.Warning("Bot has warned user {User} that this command can't be used in {Channel}", context.User, context.Channel);
                 }
-                    
-          
-            
             }
         }
-        
-        public class PalWorld : BaseCommandModule
+        public class PalWorldModule : BaseCommandModule
         { 
-        [Command("PalWorld")]    
+        [Command("palworld")]    
         [Description("Palword News")]
         [Category("News")]
         [RequirePrefixes("!")]
-        public async Task PalWorldCommand(CommandContext ctxPalWorldCommand)
+        public async Task ExecuteAsync(CommandContext context)
         {
-            if(CreateChannelsService.CreateChannelsServiceInstance.CreatedChannelInformation.TryGetValue("game-news-palworld", out ulong channelid))
-            
-                if(ctxPalWorldCommand.Channel.Id == channelid)
+            string palWorldUrl = BuildNewsUrl(1623730);
+            if(CreateChannelsService.Instance.CreatedChannelInformation.TryGetValue("game-news-palworld", out ulong channelid))
+                if(context.Channel.Id == channelid)
                 {
-                    await ParseJson(ctxPalWorldCommand, PalWorldURL);
-                    Log.Information($"User {ctxPalWorldCommand.User} has used the Palword Command");           
+                    await ParseJson(context, palWorldUrl);
+                    Log.Information($"User {context.User} has used the Palword Command");           
                     
                 }
                 else
                 {
-                
-                    await ctxPalWorldCommand.RespondAsync("");
-                    Log.Warning($"Bot has warned user {ctxPalWorldCommand.User} that this command can't be used in {ctxPalWorldCommand.Channel}");
-                    
-                    
+                    await context.RespondAsync("");
+                    Log.Warning($"Bot has warned user {context.User} that this command can't be used in {context.Channel}");
                 }
-         
         }
         }
-        
-        
-        public static async Task ParseJson(CommandContext ctx,string httpurl)
+        public static async Task ParseJson(CommandContext context,string httpurl)
         {
             
-           var response = await _httpClient.GetStringAsync(httpurl);
+           var response = await HttpClient.GetStringAsync(httpurl);
             JsonDocument doc = JsonDocument.Parse(response);
             JsonElement root = doc.RootElement;
             JsonElement appnews = root.GetProperty("appnews");
@@ -144,19 +121,21 @@ namespace GameNewsBotApp.Commands
             
             foreach (JsonElement item in appnews.GetProperty("newsitems").EnumerateArray())
             {
-                
                 string title = item.GetProperty("title").GetString();
                 string url = item.GetProperty("url").GetString();
                 finalList.Add($"{title} \n {url}");
-                
-             
             }
             
             var final = string.Join("\n\n", finalList);
-            await ctx.RespondAsync(final);
+            await context.RespondAsync(final);
             
         }
-    }
-    }
-    
-    
+        
+        
+        private static string BuildNewsUrl(int appid)
+        {
+            return $"https://api.steampowered.com/ISteamNews/GetNewsForApp/v0002/?appid={appid}&count=3&maxlength=300&format=json";
+        }
+        
+        }
+        }
