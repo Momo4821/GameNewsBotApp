@@ -6,6 +6,7 @@ using System.Net.Http;
 using System.Text.Json;
 using System.Threading.Tasks;
 using GameNewsBotApp.CreateChannels;
+using GameNewsBotApp.SQLConnection;
 using Serilog;
 
 
@@ -14,6 +15,7 @@ namespace GameNewsBotApp.Commands
     public class NewsCommand
     {
      private static readonly HttpClient  HttpClient = new HttpClient();   
+   
      
         public class Tf2Module : BaseCommandModule
         {

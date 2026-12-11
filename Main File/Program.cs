@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
+using Discord.Commands;
 using DSharpPlus.Entities;
 using GameNewsBotApp.ConfigToken;
 using GameNewsBotApp.CreateChannels;
@@ -26,14 +27,15 @@ namespace GameNewsBotApp
         private  static CreateChannelsService _createChannels;
         private static LoggingData _loggingData;
         private static DiscordDatabase _discordDatabase;
+
       
        static async Task Main(string[] args)
         {
-         
+            
             _loggingData = LoggingData.LoggingDataInstance;
-            _discordDatabase = DiscordDatabase.DiscordDatabaseInstance;
             var loggerfactory = new LoggerFactory().AddSerilog();
             _createChannels = CreateChannelsService.Instance;
+            _discordDatabase = DiscordDatabase._instance;
             var Tokenprovider = new GetToken();
             var token = Tokenprovider.token;
             Environment.SetEnvironmentVariable("BOT_TOKEN", "Token"); //Bot Token set for security
@@ -70,9 +72,10 @@ namespace GameNewsBotApp
             Commands = _client.UseCommandsNext(discordBotCommands);
             
             //Basic Commands
-            Commands.RegisterCommands<BasicCommands.PingCommand>();
-            Commands.RegisterCommands<BasicCommands.Greet_Command>();
-            Commands.RegisterCommands<BasicCommands.BotInfo>();
+            Commands.RegisterCommands<BasicCommands.PingModule>();
+            Commands.RegisterCommands<BasicCommands.GreetModule>();
+            Commands.RegisterCommands<BasicCommands.BotInfoModule>();
+            Commands.RegisterCommands<BasicCommands.CoinFlipModule>();
             
             
             
@@ -94,17 +97,25 @@ namespace GameNewsBotApp
             _client.GuildAvailable += async (sender, eventArgs) =>
             {
               Log.Debug("GuildAvaialble Event Hanlder Invoked For Guild {GuildName}", eventArgs.Guild.Name);
-          
-                    
+
+           
+              
+              _discordDatabase.InsertMember(eventArgs.Guild);
+           
+                
+                
             };
             
-            /*_client.GuildCreated += async (sender, eventArgs) =>
+         
+       
+            
+            _client.GuildCreated += async (sender, eventArgs) =>
             {
                Log.Debug("GuildCreated Event Handler");
                 
        
      
-            };*/
+            };
             
             _client.ChannelDeleted += async (sender, eventArgs) =>
             { 
@@ -122,8 +133,11 @@ namespace GameNewsBotApp
     
             _client.ChannelUpdated += async (sender, eventArgs) =>
             {   
-             
-                Log.Debug("ChannelUpdated Event Handler: {DiscordUser");
+                await _createChannels.CreateChannelAsync(eventArgs.Guild);
+                await _createChannels.CreateLogChannelAsync(eventArgs.Guild);
+                _= _createChannels.StoreChannelInformationAsync(eventArgs.Guild);
+
+               
                 
               
             };
@@ -145,12 +159,12 @@ namespace GameNewsBotApp
             
             
             
+            Console.WriteLine(AppContext.BaseDirectory);
             
-            
-            Log.Information("Bot is running in guild {GuildName}", _client.Guilds.Keys.ToString());
+            Log.Information("Bot is running in guild {GuildName}", _client.Guilds.Values.Select( C => C.Name));
             await Task.Delay(-1);  // Wait indefinitely to keep the application running
             
-          
+         
     
     }
     }

@@ -59,6 +59,7 @@ public static class AdministratorCommands
      {
      
       LoggingData.SetInformationLogLevel();
+      
       Log.Information("Log Level has been swtiched to Information");
       
       }
@@ -109,6 +110,35 @@ public static class AdministratorCommands
     }
    }
 
+   public class MuteModule : BaseCommandModule
+   {
+    [Command("mute")]
+    [RequirePrefixes("!")]
+    [RequirePermissions(Permissions.MuteMembers)]
+    [Description("Mute a user in the server")]
+    public async Task ExecuteAsync(CommandContext context, [RemainingText] string reason)
+    {
+     DiscordMember moderator = context.Member;
+     DiscordUser targetUser = context.Message.MentionedUsers.FirstOrDefault();
+     
+     if(context.Message.MentionedUsers.Count == 0 || context.Message.MentionedUsers.Count > 1)
+     {
+      await context.RespondAsync("Please mention only one user to ban");
+      Log.Warning("User {User} has tried to run the Ban Command but didn't mention a user",moderator);
+      return;
+     }
+     
+     
+     
+     
+     
+    }
+    
+    
+   }
+   
+ 
+   
    public static bool IsAdmin(DiscordMember member)
    {
     return member.Permissions.HasPermission(Permissions.Administrator);

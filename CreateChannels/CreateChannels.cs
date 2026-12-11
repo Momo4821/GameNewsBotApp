@@ -1,9 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Collections.Specialized;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 using DSharpPlus;
 using DSharpPlus.Entities;
@@ -25,11 +22,10 @@ namespace GameNewsBotApp.CreateChannels
  public class CreateChannelsService : ICreateChannels
  {
   
-  public static CreateChannelsService Instance {get;} = new CreateChannelsService();
  public Dictionary<string, ulong> CreatedChannelInformation {get;set;} = new Dictionary<string, ulong>();
  public ulong ModLogChannelId {get; private set;}
  public ulong BannedUserChannelId {get; private set;}
- 
+ public static CreateChannelsService Instance {get;} = new CreateChannelsService();
  
  
  public List<string> NewsChannelNames {get;} = new List<string>
@@ -139,6 +135,7 @@ namespace GameNewsBotApp.CreateChannels
 
       CreatedChannelInformation[channel.Name] = channel.Id;
       Log.Debug("Channel Names: {ChannelNames} and ChannelID: {ChannelID} added to the Dictionary", channel, channel.Id);
+      
       
      }
     }
